@@ -45,7 +45,7 @@ sobald sie einmal online waren (`hamnet-seen.json`, bleibt lokal).
 3. Test: `http://localhost:8088/` im Browser öffnen. Es sollte JSON erscheinen.
 4. MicroSIP → **Settings** → **Directory of Users**: `http://localhost:8088/` → Save → MicroSIP neu starten.
 
-Entfernen: `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
+Nur falls du es später wieder loswerden willst (nicht Teil der Installation): `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
 
 ### Prüfen und Fehlersuche
 Skript sichtbar starten, damit Warnungen angezeigt werden:
@@ -109,7 +109,7 @@ Windows 10/11 with Windows PowerShell 5.1, HAMNET access (RF or VPN), a SIP acco
 3. Check: open `http://localhost:8088/` in a browser. It should show JSON.
 4. MicroSIP → **Settings** → **Directory of Users**: `http://localhost:8088/` → Save → restart MicroSIP.
 
-Uninstall: `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
+Only if you want to remove it later (not part of the installation): `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
 
 ### Adding a member list
 If your PBX publishes a page with all its users, add it to `$MemberLists` at the top of the script.
