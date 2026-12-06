@@ -19,6 +19,11 @@ $CacheSeconds  = 300    # Quellen hoechstens alle 5 min abrufen / fetch sources 
 $Refresh       = 120    # so oft fragt MicroSIP nach / MicroSIP polling interval (s)
 $SeenFile      = Join-Path $PSScriptRoot 'hamnet-seen.json'   # lokales Gedaechtnis / local memory
 
+# Waehlpraefix vor jeder Nummer / dial prefix in front of every number
+#   ''   = DUNDi-Verbund (z.B. DB0HTV, DB0FS, DB0SDA, CQ0ELX): Nummer ohne 00, z.B. 312200337440
+#   '00' = HAMSIP (OE-Registrare 44.143.x.x): Nummer mit 00, z.B. 00633220925231
+$NumberPrefix  = ''
+
 # Wer ist gerade angemeldet? (alle PBX im HAMNET-DUNDi-Verbund, bereitgestellt von CQ0ELX / CT7AFY)
 # Who is registered right now? (all PBX in the HAMNET DUNDi network, provided by CQ0ELX / CT7AFY)
 $StatusUrl     = 'http://44.146.0.195:82/status/global_peers_status.html'
@@ -49,7 +54,7 @@ function Get-Text([string]$url) {
     try { return $wc.DownloadString($url) } finally { $wc.Dispose() }
 }
 
-function ConvertTo-Number([string]$digits) { '00' + ($digits -replace '^00', '') }
+function ConvertTo-Number([string]$digits) { $NumberPrefix + ($digits -replace '^00', '') }
 
 function Build-Directory {
     # 1) Angemeldete Telefone / registered phones
@@ -68,7 +73,7 @@ function Build-Directory {
     if (Test-Path $SeenFile) {
         try {
             $old = Get-Content $SeenFile -Raw -Encoding UTF8 | ConvertFrom-Json
-            foreach ($p in $old.PSObject.Properties) { $seen[$p.Name] = $p.Value }
+            foreach ($p in $old.PSObject.Properties) { $seen[(ConvertTo-Number $p.Name)] = $p.Value }
         } catch { Write-Warning "Gedaechtnisdatei unlesbar / memory file unreadable: $SeenFile" }
     }
     function Add-Seen($num, $name) {

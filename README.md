@@ -45,6 +45,10 @@ sobald sie einmal online waren (`hamnet-seen.json`, bleibt lokal).
 3. Test: `http://localhost:8088/` im Browser öffnen. Es sollte JSON erscheinen.
 4. MicroSIP → **Settings** → **Directory of Users**: `http://localhost:8088/` → Save → MicroSIP neu starten.
 
+**Nummernformat:** Im DUNDi-Verbund (DB0HTV, DB0FS, DB0SDA, CQ0ELX, …) wählt man **ohne** `00` (z.B. `312200337440`),
+bei HAMSIP in Österreich **mit** `00` (z.B. `00633220925231`). Standard im Skript ist ohne `00`.
+Wer bei einem österreichischen HAMSIP-Registrar angemeldet ist, setzt oben im Skript `$NumberPrefix = '00'`.
+
 Nur falls du es später wieder loswerden willst (nicht Teil der Installation): `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
 
 ### Prüfen und Fehlersuche
@@ -108,6 +112,10 @@ Windows 10/11 with Windows PowerShell 5.1, HAMNET access (RF or VPN), a SIP acco
    The script starts now and at every logon, without a visible window.
 3. Check: open `http://localhost:8088/` in a browser. It should show JSON.
 4. MicroSIP → **Settings** → **Directory of Users**: `http://localhost:8088/` → Save → restart MicroSIP.
+
+**Number format:** in the DUNDi network (DB0HTV, DB0FS, DB0SDA, CQ0ELX, …) numbers are dialled **without** `00` (e.g. `312200337440`);
+on the Austrian HAMSIP system **with** `00` (e.g. `00633220925231`). The script defaults to no `00`.
+If you are registered at an Austrian HAMSIP registrar, set `$NumberPrefix = '00'` at the top of the script.
 
 Only if you want to remove it later (not part of the installation): `powershell -ExecutionPolicy Bypass -File C:\HAMNET\install-autostart.ps1 -Remove`
 
