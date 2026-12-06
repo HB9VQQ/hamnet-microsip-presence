@@ -68,6 +68,12 @@ Pull Requests mit weiteren Quellen sind willkommen.
 
 ### Grenzen
 - „Online“ heisst nur „angemeldet“. Ob jemand gerade telefoniert, wird nicht angezeigt.
+- **Online heisst nicht automatisch erreichbar.** Ob ein Anruf durchkommt, hängt davon ab, ob deine eigene Telefonanlage
+  eine Route zur Anlage des Angerufenen hat. Das deutsche DUNDi-Netz und das österreichische HAMSIP-System sind
+  zum Beispiel nicht von jeder Anlage aus gegenseitig erreichbar. Kommt beim Anruf eine Ansage wie
+  „Eine Verbindung mit der gewählten Nummer ist nicht möglich“ oder „Decline“, frag den Sysop deiner Anlage.
+- Direktwahl an der eigenen Anlage vorbei (`nummer@server`) ist kein Ersatz: Viele Anlagen lehnen sie ab (403),
+  und hinter NAT fehlt meist der Ton.
 - Verliert CQ0ELX kurz die Verbindung zu einer Anlage, erscheinen deren Teilnehmer so lange offline.
 - Das Skript hängt vom Format der Quellseiten ab. Ändern die Betreiber es, muss das Skript angepasst werden.
 - Selbst angelegte MicroSIP-Kontakte bleiben grau.
@@ -125,6 +131,11 @@ Supported: HTML tables (`<td>Name</td><td>Number</td>`), Snom XML, Grandstream X
 
 ### Limitations
 - "Online" only means "registered". The script cannot tell whether someone is on a call.
+- **Online does not mean reachable.** Whether a call gets through depends on whether your own PBX has a route
+  to the callee's PBX. For example, the German DUNDi network and the Austrian HAMSIP system are not reachable
+  from every PBX. If you hear "connection not possible" or get "Decline", ask your PBX's sysop.
+- Dialling around your own PBX (`number@server`) is no substitute: many PBXs reject it (403), and behind NAT
+  there is usually no audio.
 - If CQ0ELX briefly loses a PBX, that PBX's users show as offline until it is back.
 - The script depends on the source pages' formats. If an operator changes theirs, the script must be updated.
 
