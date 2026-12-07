@@ -17,6 +17,7 @@
 $Port          = 8088
 $CacheSeconds  = 300    # Quellen hoechstens alle 5 min abrufen / fetch sources at most every 5 min
 $Refresh       = 120    # so oft fragt MicroSIP nach / MicroSIP polling interval (s)
+$TimeoutMs     = 15000 # Timeout pro Quelle / timeout per source (ms)
 $SeenFile      = Join-Path $PSScriptRoot 'hamnet-seen.json'   # lokales Gedaechtnis / local memory
 
 # Waehlpraefix vor jeder Nummer / dial prefix in front of every number
@@ -48,10 +49,17 @@ $script:cacheJson = $null
 $script:cacheTime = [datetime]::MinValue
 
 function Get-Text([string]$url) {
-    $wc = New-Object System.Net.WebClient
-    $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add('User-Agent', 'hamnet-microsip-presence')
-    try { return $wc.DownloadString($url) } finally { $wc.Dispose() }
+    # Mit Timeout, damit eine haengende Quelle die Antwort nicht blockiert
+    # With timeout, so a hanging source cannot stall the response
+    $req = [System.Net.HttpWebRequest]::Create($url)
+    $req.UserAgent        = 'hamnet-microsip-presence'
+    $req.Timeout          = $TimeoutMs
+    $req.ReadWriteTimeout = $TimeoutMs
+    $resp = $req.GetResponse()
+    try {
+        $sr = New-Object System.IO.StreamReader($resp.GetResponseStream(), [System.Text.Encoding]::UTF8)
+        return $sr.ReadToEnd()
+    } finally { $resp.Close() }
 }
 
 function ConvertTo-Number([string]$digits) { $NumberPrefix + ($digits -replace '^00', '') }
@@ -120,7 +128,11 @@ try {
     while ($listener.IsListening) {
         $task = $listener.GetContextAsync()
         while (-not $task.AsyncWaitHandle.WaitOne(500)) { }   # Ctrl+C moeglich / allows Ctrl+C
-        $ctx = $task.GetAwaiter().GetResult()
+        try { $ctx = $task.GetAwaiter().GetResult() }
+        catch {
+            Write-Warning ("{0} Verbindung fehlgeschlagen / connection failed: {1}" -f (Get-Date -f 'HH:mm:ss'), $_.Exception.Message)
+            continue
+        }
         $res = $ctx.Response
         try {
             if (-not $script:cacheJson -or ((Get-Date) - $script:cacheTime).TotalSeconds -ge $CacheSeconds) {
@@ -141,6 +153,12 @@ try {
             }
             $res.ContentLength64 = $bytes.Length
             $res.OutputStream.Write($bytes, 0, $bytes.Length)
-        } finally { $res.Close() }
+        } catch {
+            # Client hat aufgegeben (z.B. MicroSIP-Timeout): Server laeuft weiter
+            # Client gave up (e.g. MicroSIP timeout): keep serving
+            Write-Warning ("{0} Anfrage abgebrochen / request aborted: {1}" -f (Get-Date -f 'HH:mm:ss'), $_.Exception.Message)
+        } finally {
+            try { $res.Close() } catch { }
+        }
     }
 } finally { $listener.Stop() }
